@@ -20,7 +20,7 @@ header{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1p
 .seg{display:flex;gap:3px}
 .phase button{font-weight:700;padding:6px 14px;font-size:14px}.phase small{font-weight:400}.phase button.on{background:#1f5c4d;border-color:#1f5c4d}
 table.q{width:100%;border-collapse:collapse;font-size:12px}.q td{padding:3px 4px;border-bottom:1px solid #f0ebe2;vertical-align:top}.q td:nth-child(2){text-align:right;font-weight:600;white-space:nowrap}
-#pdfBtn{background:#1f5c4d;color:#fff;border-color:#1f5c4d}
+#pdfBtn,#pdfHH{background:#1f5c4d;color:#fff;border-color:#1f5c4d}
 #pdfDlg{border:1px solid var(--line);border-radius:10px;padding:16px 18px;width:min(440px,94vw);color:var(--ink);background:var(--panel)}#pdfDlg::backdrop{background:#0006}#pdfDlg h3{margin:0 0 10px;font-size:16px}#pdfDlg .r{display:flex;gap:12px;margin-bottom:10px;flex-wrap:wrap}#pdfGroups label{display:block;padding:4px 0}#pdfDlg .b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#pdfDlg button:disabled{opacity:.5}#pdfGo{background:#1f5c4d;color:#fff;border-color:#1f5c4d;font-weight:600}#pdfMsg{min-height:18px;margin-top:8px;color:var(--acc);font-weight:600}#pdfDlg p{margin:8px 0 0;color:var(--mute);font-size:12px}
 .sep{width:1px;height:22px;background:var(--line)}
 .sp{flex:1}
@@ -132,6 +132,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;b
   <select id="detailSel"><option value="">Chi tiết 3D…</option></select>
   <div class="sp"></div>
   <button id="pdfBtn" title="Xuất bộ bản vẽ PDF hoặc ảnh">⤓ Xuất PDF</button>
+  <button id="pdfHH" title="Xuất ngay toàn bộ bản vẽ hiện hữu ra PDF, khổ A3">⤓ Xuất hiện trạng</button>
   <button id="openBtn">Mở file…</button>
   <input type="file" id="fileIn" accept=".json,application/json" hidden>
 </header>
@@ -1025,6 +1026,8 @@ $('#pdfBtn').onclick=()=>{$('#pdfPhase').value=phase;countPages();$('#pdfDlg').s
 $('#pdfDlg').addEventListener('change',countPages);$('#pdfClose').onclick=()=>$('#pdfDlg').close();$('#pdfDlg').addEventListener('cancel',ev=>{if(exporting)ev.preventDefault();});
 const phSlug=p=>p.length>1?'hien-huu+hoan-thien':p[0]==='HH'?'hien-huu':'hoan-thien';
 $('#pdfGo').onclick=async()=>{const q=pdfSel(),b=await makeSet(q.paper,q.phs,q.set);if(b){saveBlob(b,`${slug(M.name)}_${phSlug(q.phs)}_${q.paper}.pdf`);toast(`Đã xuất PDF (${(b.size/1048576).toFixed(1)} MB)`);$('#pdfDlg').close();}countPages();};
+// một lần bấm: đủ bộ hiện hữu, khổ A3, không phụ thuộc lựa chọn trong hộp thoại
+$('#pdfHH').onclick=async()=>{if(exporting)return;$('#pdfPhase').value='HH';$('#pdfPaper').value='A3';document.querySelectorAll('#pdfGroups input').forEach(i=>i.checked=true);countPages();$('#pdfDlg').showModal();await $('#pdfGo').onclick();};
 $('#pdfCur').onclick=async()=>{const paper=$('#pdfPaper').value,b=await runExport(async()=>{const s=await currentSheet(paper);return buildPDF([{...await toJpg(s),t:s.t}],paper,M.name);});if(b){saveBlob(b,`${slug(M.name)}_goc-dang-xem_${paper}.pdf`);$('#pdfDlg').close();}countPages();};
 $('#pdfPng').onclick=async()=>{const paper=$('#pdfPaper').value,b=await runExport(async()=>{const s=await currentSheet(paper);return await new Promise(r=>s.c.toBlob(r,'image/png'));});if(b){saveBlob(b,`${slug(M.name)}_goc-dang-xem.png`);$('#pdfDlg').close();}countPages();};
 resize();
